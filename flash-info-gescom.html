@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚆 Flash Info GESCOM PDV – n°11</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #E31919;
+            --dark-brown: #3D1A1A;
+            --medium-brown: #5C2626;
+            --orange: #FF6600;
+            --coral: #E85A50;
+            --burgundy: #8B1A1A;
+            --maroon: #6B1515;
+            --deep-red: #4A1010;
+            --light-gray: #F5F5F5;
+            --white: #FFFFFF;
+            --text-dark: #2D2D2D;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--deep-red) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .nav-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(61, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--primary-red);
+        }
+
+        .nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--white);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .nav-logo span {
+            font-size: 1.5rem;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--primary-red);
+            transform: scale(1.3);
+        }
+
+        .nav-dot:hover {
+            background: var(--coral);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            height: 4px;
+            background: var(--primary-red);
+            z-index: 999;
+            transition: width 0.3s ease;
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            padding: 100px 2rem 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-content {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--burgundy) 50%, var(--primary-red) 100%);
+            text-align: center;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></svg>') repeat;
+            background-size: 100px;
+            animation: bgMove 30s linear infinite;
+        }
+
+        @keyframes bgMove {
+            from { background-position: 0 0; }
+            to { background-position: 100px 100px; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 2px 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero .train-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            animation: trainMove 3s ease-in-out infinite;
+        }
+
+        @keyframes trainMove {
+            0%, 100% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+        }
+
+        .hero .edition {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            font-weight: 300;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .hero .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-15px); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-red), var(--orange));
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-red), var(--coral));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+        }
+
+        .card-subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        /* Sommaire */
+        .sommaire-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .sommaire-item {
+            background: linear-gradient(135deg, var(--light-gray), var(--white));
+            padding: 1.5rem;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .sommaire-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-red);
+            box-shadow: 0 10px 30px rgba(227, 25, 25, 0.2);
+        }
+
+        .sommaire-num {
+            width: 45px;
+            height: 45px;
+            background: var(--primary-red);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Team changes */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .team-box {
+            background: var(--light-gray);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-box.departures {
+            border-left: 5px solid var(--primary-red);
+        }
+
+        .team-box.arrivals {
+            border-left: 5px solid #28a745;
+        }
+
+        .team-box.internal {
+            border-left: 5px solid var(--orange);
+        }
+
+        .team-box-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .team-member {
+            background: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: transform 0.2s;
+        }
+
+        .team-member:hover {
+            transform: translateX(5px);
+        }
+
+        .member-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--medium-brown);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .member-role {
+            font-size: 0.85rem;
+            color: #666;
+            background: var(--light-gray);
+            padding: 0.2rem 0.6rem;
+            border-radius: 5px;
+            margin-left: auto;
+        }
+
+        /* PI Planning dates */
+        .timeline {
+            margin-top: 2rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 60px;
+            top: 40px;
+            bottom: -2rem;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--primary-red), var(--orange));
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-date {
+            width: 120px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .timeline-badge {
+            background: linear-gradient(135deg, var(--primary-red), var(--coral));
+            color: white;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .timeline-sprints {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .timeline-content {
+            background: var(--light-gray);
+            padding: 1.5rem;
+            border-radius: 15px;
+            flex: 1;
+        }
+
+        .timeline-content h4 {
+            color: var(--dark-brown);
+            margin-bottom: 0.5rem;
+        }
+
+        /* JIRA Academy */
+        .jira-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 800px) {
+            .jira-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .jira-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+        }
+
+        .jira-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .jira-info ul {
+            list-style: none;
+        }
+
+        .jira-info li {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .jira-info li:last-child {
+            border-bottom: none;
+        }
+
+        .jira-session {
+            background: var(--light-gray);
+            padding: 2rem;
+            border-radius: 20px;
+        }
+
+        .session-highlight {
+            background: linear-gradient(135deg, var(--primary-red), var(--orange));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .session-date {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .session-time {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .session-topic {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .session-topic h4 {
+            color: var(--dark-brown);
+            font-size: 1.2rem;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-red), var(--coral));
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(227, 25, 25, 0.4);
+        }
+
+        /* Give & Take */
+        .give-take-content {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .give-take-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+        }
+
+        .gt-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .gt-circle:hover {
+            transform: scale(1.1);
+        }
+
+        .gt-give {
+            background: linear-gradient(135deg, var(--primary-red), var(--coral));
+        }
+
+        .gt-take {
+            background: linear-gradient(135deg, var(--orange), #FFB347);
+        }
+
+        .gt-circle span {
+            font-size: 2.5rem;
+        }
+
+        .gt-circle strong {
+            font-size: 1.3rem;
+            margin-top: 0.5rem;
+        }
+
+        .gt-arrow {
+            font-size: 3rem;
+            color: var(--dark-brown);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        /* Releases */
+        .release-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .release-card {
+            background: var(--light-gray);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .release-header {
+            padding: 1.5rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .release-header.deployed {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .release-header.planned {
+            background: linear-gradient(135deg, var(--orange), #FFB347);
+        }
+
+        .release-header.pilot {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .release-version {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .release-status {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .release-body {
+            padding: 1.5rem;
+        }
+
+        .release-body h4 {
+            color: var(--dark-brown);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .release-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .release-item:last-child {
+            border-bottom: none;
+        }
+
+        .release-item-icon {
+            color: var(--primary-red);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* Enquete */
+        .enquete-focus {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 800px) {
+            .enquete-focus {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .enquete-app {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .enquete-app-header {
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+        }
+
+        .enquete-app-header.mercalys {
+            background: linear-gradient(135deg, var(--primary-red), var(--burgundy));
+        }
+
+        .enquete-app-header.mobilys {
+            background: linear-gradient(135deg, var(--orange), var(--coral));
+        }
+
+        .enquete-app-header h3 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .enquete-app-body {
+            padding: 2rem;
+        }
+
+        .enquete-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .enquete-metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #666;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+        }
+
+        .metric-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        .metric-bar-fill.good {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+
+        .metric-bar-fill.medium {
+            background: linear-gradient(90deg, var(--orange), #FFB347);
+        }
+
+        /* I&A Section - Nouvelle structure */
+        .ia-problematique {
+            background: var(--light-gray);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .ia-problem-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-brown);
+            margin-bottom: 1rem;
+        }
+
+        .ia-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .ia-action-item {
+            background: white;
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .ia-action-content {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .ia-action-text {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+
+        .ia-owner {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .ia-owner::before {
+            content: '👤 ';
+        }
+
+        .ia-comment {
+            display: block;
+            font-size: 0.8rem;
+            color: #888;
+            font-style: italic;
+            margin-top: 0.3rem;
+            padding-left: 1rem;
+            border-left: 2px solid #ddd;
+        }
+
+        .ia-status {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .ia-status.done {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .ia-status.progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .ia-status.todo {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Old table styles kept for compatibility */
+        .ia-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+        }
+
+        .ia-table th {
+            background: var(--dark-brown);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .ia-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .ia-table tr:hover {
+            background: var(--light-gray);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem;
+            color: white;
+            background: var(--dark-brown);
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+
+        /* Q&A Section */
+        .qa-card {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--burgundy) 50%, var(--primary-red) 100%);
+            color: white;
+            text-align: center;
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qa-card::before {
+            background: linear-gradient(135deg, var(--primary-red), var(--orange));
+        }
+
+        .qa-content {
+            padding: 2rem;
+        }
+
+        .qa-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .qa-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 2px 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .qa-subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .qa-visual {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .qa-bubble {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .qa-bubble-1 {
+            animation-delay: 0s;
+        }
+
+        .qa-bubble-2 {
+            animation-delay: 0.5s;
+        }
+
+        .qa-bubble-3 {
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .qa-cta {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .qa-cta p {
+            font-size: 1.1rem;
+            margin: 0.5rem 0;
+        }
+
+        /* Keyboard navigation hint */
+        .nav-hint {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(61, 26, 26, 0.9);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+
+        .key {
+            background: var(--primary-red);
+            padding: 0.2rem 0.5rem;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Link colors */
+        a {
+            color: var(--primary-red);
+        }
+
+        a:hover {
+            color: var(--coral);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav-container">
+        <div class="nav-inner">
+            <div class="nav-logo">
+                <span>🚆</span>
+                Flash Info GESCOM PDV
+            </div>
+            <div class="nav-dots">
+                <div class="nav-dot active" data-section="0" title="Accueil"></div>
+                <div class="nav-dot" data-section="1" title="Sommaire"></div>
+                <div class="nav-dot" data-section="2" title="Équipe"></div>
+                <div class="nav-dot" data-section="3" title="PI Planning"></div>
+                <div class="nav-dot" data-section="4" title="JIRA Academy"></div>
+                <div class="nav-dot" data-section="5" title="Give & Take"></div>
+                <div class="nav-dot" data-section="6" title="I&A"></div>
+                <div class="nav-dot" data-section="7" title="Mercalys"></div>
+                <div class="nav-dot" data-section="8" title="Suite Mobilys"></div>
+                <div class="nav-dot" data-section="9" title="Enquête"></div>
+                <div class="nav-dot" data-section="10" title="Q&A"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Section 0: Hero -->
+    <section class="section hero" id="section-0">
+        <div class="section-content hero-content">
+            <span class="train-icon">🚆</span>
+            <h1>Flash Info GESCOM PDV</h1>
+            <div class="edition">n°11 – Édition du 30 janvier 2026</div>
+            <div class="scroll-hint" onclick="scrollToSection(1)">⬇️</div>
+        </div>
+    </section>
+
+    <!-- Section 1: Sommaire -->
+    <section class="section" id="section-1">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📋</div>
+                    <div>
+                        <h2 class="card-title">Sommaire</h2>
+                        <p class="card-subtitle">Cliquez sur une section pour y accéder</p>
+                    </div>
+                </div>
+                <div class="sommaire-grid">
+                    <div class="sommaire-item" onclick="scrollToSection(2)">
+                        <div class="sommaire-num">1</div>
+                        <div>
+                            <strong>La vie du train</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Les changements dans l'équipe</p>
+                        </div>
+                    </div>
+                    <div class="sommaire-item" onclick="scrollToSection(3)">
+                        <div class="sommaire-num">2</div>
+                        <div>
+                            <strong>PI Planning</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Dates des futures sessions</p>
+                        </div>
+                    </div>
+                    <div class="sommaire-item" onclick="scrollToSection(4)">
+                        <div class="sommaire-num">3</div>
+                        <div>
+                            <strong>JIRA Academy</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Formation continue</p>
+                        </div>
+                    </div>
+                    <div class="sommaire-item" onclick="scrollToSection(5)">
+                        <div class="sommaire-num">4</div>
+                        <div>
+                            <strong>Matrice Give & Take</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Sondage attentes entre rôles</p>
+                        </div>
+                    </div>
+                    <div class="sommaire-item" onclick="scrollToSection(6)">
+                        <div class="sommaire-num">5</div>
+                        <div>
+                            <strong>Inspect & Adapt</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Recap T4 2025</p>
+                        </div>
+                    </div>
+                    <div class="sommaire-item" onclick="scrollToSection(7)">
+                        <div class="sommaire-num">6</div>
+                        <div>
+                            <strong>Release Mercalys</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Points releases</p>
+                        </div>
+                    </div>
+                    <div class="sommaire-item" onclick="scrollToSection(8)">
+                        <div class="sommaire-num">7</div>
+                        <div>
+                            <strong>Release Suite Mobilys</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Points releases</p>
+                        </div>
+                    </div>
+                    <div class="sommaire-item" onclick="scrollToSection(9)">
+                        <div class="sommaire-num">8</div>
+                        <div>
+                            <strong>Enquête numérique 2025</strong>
+                            <p style="font-size: 0.9rem; color: #666;">Focus Mercalys & Suite Mobilys</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Changements équipe -->
+    <section class="section" id="section-2">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">👥</div>
+                    <div>
+                        <h2 class="card-title">Les changements dans le train</h2>
+                        <p class="card-subtitle">Ce mois-ci</p>
+                    </div>
+                </div>
+                <div class="team-grid">
+                    <div class="team-box departures">
+                        <div class="team-box-title">
+                            <span>👋</span> Départs
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">FA</div>
+                            <span>Fano</span>
+                            <span class="member-role">Dev</span>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">MA</div>
+                            <span>Massine</span>
+                            <span class="member-role">Testeur</span>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">CY</div>
+                            <span>Cyril</span>
+                            <span class="member-role">Testeur</span>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">BE</div>
+                            <span>Benoit</span>
+                            <span class="member-role">PO</span>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">YA</div>
+                            <span>Yassine</span>
+                            <span class="member-role">Dev</span>
+                        </div>
+                    </div>
+                    <div class="team-box arrivals">
+                        <div class="team-box-title">
+                            <span>🎉</span> Arrivées
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">FB</div>
+                            <span>Frédéric BERNARD</span>
+                            <span class="member-role">PM</span>
+                        </div>
+                    </div>
+                    <div class="team-box internal">
+                        <div class="team-box-title">
+                            <span>🏠</span> Internalisations
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">ME</div>
+                            <span>Meryem</span>
+                            <span class="member-role">RM</span>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">SO</div>
+                            <span>Sofia</span>
+                            <span class="member-role">PO</span>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">PA</div>
+                            <span>Patrick</span>
+                            <span class="member-role">Testeur</span>
+                        </div>
+                        <div class="team-member">
+                            <div class="member-avatar">RA</div>
+                            <span>Rafik</span>
+                            <span class="member-role">PO</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: PI Planning -->
+    <section class="section" id="section-3">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📅</div>
+                    <div>
+                        <h2 class="card-title">Dates des futures PI Planning</h2>
+                        <p class="card-subtitle">Planification à venir</p>
+                    </div>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-date">
+                            <div class="timeline-badge">T2 2026</div>
+                            <div class="timeline-sprints">PI de 4 sprints</div>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>31 mars & 1er avril 2026</h4>
+                            <p>Planning Increment de 4 sprints pour le deuxième trimestre</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">
+                            <div class="timeline-badge">T3 2026</div>
+                            <div class="timeline-sprints">PI de 5 sprints</div>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>23 & 24 juin 2026</h4>
+                            <p>Planning Increment de 5 sprints pour le troisième trimestre</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">
+                            <div class="timeline-badge">T4 2026</div>
+                            <div class="timeline-sprints">PI de 5 sprints</div>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>6 & 7 octobre 2026</h4>
+                            <p>Planning Increment de 5 sprints pour le quatrième trimestre</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">
+                            <div class="timeline-badge">T1 2027</div>
+                            <div class="timeline-sprints">PI de 4 sprints</div>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>19 & 20 janvier 2027</h4>
+                            <p>Planning Increment de 4 sprints pour le premier trimestre 2027</p>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: var(--light-gray); padding: 1.5rem; border-radius: 15px; margin-top: 2rem; display: flex; align-items: center; gap: 1rem;">
+                    <span style="font-size: 2rem;">📧</span>
+                    <div>
+                        <strong>Invitations</strong>
+                        <p style="color: #666; font-size: 0.95rem;">Les invitations seront envoyées par <a href="mailto:stime_gescompdv_evenements_train@mousquetaires.com">stime_gescompdv_evenements_train@mousquetaires.com</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: JIRA Academy -->
+    <section class="section" id="section-4">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🎓</div>
+                    <div>
+                        <h2 class="card-title">JIRA Academy</h2>
+                        <p class="card-subtitle">📢 Bienvenue à la Jira Academy</p>
+                    </div>
+                </div>
+                <div class="jira-content">
+                    <div class="jira-info">
+                        <h3>🎤 Notre initiative continue !</h3>
+                        <ul>
+                            <li>
+                                <span style="font-size: 1.5rem;">📌</span>
+                                <div>
+                                    <strong>Quoi ?</strong>
+                                    <p>Des courtes sessions (30 min) pour découvrir ensemble des bonnes pratiques Jira (filtres, JQL, dashboards, boards, etc.)</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span style="font-size: 1.5rem;">💻</span>
+                                <div>
+                                    <strong>Comment participer ?</strong>
+                                    <p>En vous connectant le jour de la session via l'invitation Teams/Outlook</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span style="font-size: 1.5rem;">📚</span>
+                                <div>
+                                    <strong>Et après ?</strong>
+                                    <p>Chaque session sera résumée sous forme de fiche pratique sur Confluence</p>
+                                </div>
+                            </li>
+                        </ul>
+                        <a href="https://mousquetaires.atlassian.net/wiki/spaces/GesCom/pages/5551161358/JIRA+Academy+1+Les+bases+du+JQL+TGPDV?search_id=d4755235-257a-4f89-8305-b41f91497cc3" target="_blank" class="cta-button" style="background: white; color: #667eea;">
+                            📖 Voir la session précédente
+                        </a>
+                    </div>
+                    <div class="jira-session">
+                        <div class="session-highlight">
+                            <div class="session-date">05 février</div>
+                            <div class="session-time">13H30</div>
+                        </div>
+                        <div class="session-topic">
+                            <p style="color: #666; margin-bottom: 0.5rem;">👉 Sujet de la prochaine session</p>
+                            <h4>Les DashBoard</h4>
+                            <p style="color: #666;">Créer et exploiter vos tableaux de bord Jira</p>
+                        </div>
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <p style="font-size: 1.2rem;">On vous attend nombreux ! 🚀</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Give & Take -->
+    <section class="section" id="section-5">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🤝</div>
+                    <div>
+                        <h2 class="card-title">Matrice Give & Take</h2>
+                        <p class="card-subtitle">Attentes entre rôles</p>
+                    </div>
+                </div>
+                <div class="give-take-content">
+                    <p style="font-size: 1.1rem; color: #666; max-width: 700px; margin: 0 auto;">
+                        Participez à notre sondage pour clarifier les attentes entre les différents rôles du train et améliorer notre collaboration.
+                    </p>
+                    <div class="give-take-visual">
+                        <div class="gt-circle gt-give">
+                            <span>🎁</span>
+                            <strong>GIVE</strong>
+                            <small>Ce que j'offre</small>
+                        </div>
+                        <div class="gt-arrow">⟷</div>
+                        <div class="gt-circle gt-take">
+                            <span>🙌</span>
+                            <strong>TAKE</strong>
+                            <small>Ce que j'attends</small>
+                        </div>
+                    </div>
+                    <a href="https://form.jotform.com/260262709840053" target="_blank" class="cta-button">
+                        📝 Accéder au sondage
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: I&A -->
+    <section class="section" id="section-6">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🔍</div>
+                    <div>
+                        <h2 class="card-title">Recap. Inspect & Adapt T4 2025</h2>
+                        <p class="card-subtitle">Suivi des actions d'amélioration</p>
+                    </div>
+                </div>
+                
+                <!-- Problématique 1: Observabilité -->
+                <div class="ia-problematique">
+                    <h3 class="ia-problem-title">🔴 Niveau d'observabilité insuffisant pour prévenir des dégradations d'expérience utilisateur</h3>
+                    <div class="ia-actions">
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Intégrer une métrique à chaque fonctionnalité (dans la mesure du possible)</span>
+                                <span class="ia-owner">Atman SLIMANI</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Tableau de bord pré-créés et exploitables dès la MEP</span>
+                                <span class="ia-owner">Christophe JOLY</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Lister les dépendances techniques pour chaque fonctionnalité (affinage)</span>
+                                <span class="ia-owner">Olivier Le Gouanvic</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Problématique 2: Informations critiques -->
+                <div class="ia-problematique">
+                    <h3 class="ia-problem-title">🔴 Certaines informations critiques restent réservées aux experts, ce qui ralentit la progression collective</h3>
+                    <div class="ia-actions">
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Lors d'un affinage sur un sujet, convier l'expert pour transmettre la connaissance et apporter sa vision</span>
+                                <span class="ia-owner">Kim Seng Chhun</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Mise en place de la matrice de compétence de Mercalys et Mobilys</span>
+                                <span class="ia-owner">Adrien BRILLANT</span>
+                            </div>
+                            <span class="ia-status progress">🔄 En cours</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Problématique 3: Turnover -->
+                <div class="ia-problematique">
+                    <h3 class="ia-problem-title">🔴 Turnover 2026 : comment sécuriser la connaissance pour préserver la performance du train ?</h3>
+                    <div class="ia-actions">
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Temps de transmission de connaissance surtout sur des points cachés que l'on découvre</span>
+                                <span class="ia-owner">Christian Malu Builu</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Ne pas mettre que des externes sur les projets critiques (rachat d'enseigne)</span>
+                                <span class="ia-owner">Loïc Rogon</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Atelier sur la doc</span>
+                                <span class="ia-owner">Loïc Rogon & Thierry Martin</span>
+                                <span class="ia-comment">Atelier planifié pour le 30/01. Il fait suite à un précédent qui a eu lieu fin 2025.</span>
+                            </div>
+                            <span class="ia-status progress">🔄 En cours</span>
+                        </div>
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Binôme - Transmission des compétences quand quelqu'un part</span>
+                                <span class="ia-owner">Rafik FANTAR</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                        <div class="ia-action-item">
+                            <div class="ia-action-content">
+                                <span class="ia-action-text">Offboarding (check liste) à mettre en place</span>
+                                <span class="ia-owner">Rafik FANTAR</span>
+                            </div>
+                            <span class="ia-status todo">📋 À faire</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <a href="https://mousquetaires.atlassian.net/wiki/x/AQAkTwE" target="_blank" class="cta-button">
+                        📊 Voir le détail complet sur Confluence
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 7: Release Mercalys -->
+    <section class="section" id="section-7">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📦</div>
+                    <div>
+                        <h2 class="card-title">Point Release Mercalys</h2>
+                        <p class="card-subtitle">Versions et déploiements</p>
+                    </div>
+                </div>
+                <div class="release-grid">
+                    <div class="release-card">
+                        <div class="release-header deployed">
+                            <span class="release-version">Version 8.25.1</span>
+                            <span class="release-status">✅ Déployée</span>
+                        </div>
+                        <div class="release-body">
+                            <h4>Déploiement du 07 au 20/01</h4>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Mobilys Devis client (Projet No Msi)</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Mobilys rattachement EAN/ITM (projet No MSI)</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Modification du paramétrage des EAN PPV (BE)</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Correction du contrôle PPV</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="release-card">
+                        <div class="release-header planned">
+                            <span class="release-version">Version 8.26.3</span>
+                            <span class="release-status">📅 01/02</span>
+                        </div>
+                        <div class="release-body">
+                            <h4>Généralisation prévue le 01/02</h4>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Édition déchargement portable détaillée</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Sécurisation transmission commandes modifiées vers ATHOS</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Ajout nomenclature dans Éditions des ventes à perte en Excel</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="release-card">
+                        <div class="release-header pilot">
+                            <span class="release-version">Version 8.27.0</span>
+                            <span class="release-status">🧪 Pilote 05/02</span>
+                        </div>
+                        <div class="release-body">
+                            <h4>Mise en pilote attendue le 05/02</h4>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Affichage dates de livraison et quantités sur commandes</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Gestion des ajustements de quantités dans le RAC</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Purge auto des répertoires EEG</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Fichier d'inventaire généré au format Excel (BE)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 8: Release Suite Mobilys -->
+    <section class="section" id="section-8">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📱</div>
+                    <div>
+                        <h2 class="card-title">Point Release Suite Mobilys</h2>
+                        <p class="card-subtitle">Versions et déploiements</p>
+                    </div>
+                </div>
+                <div class="release-grid">
+                    <div class="release-card">
+                        <div class="release-header deployed">
+                            <span class="release-version">Version 3.0</span>
+                            <span class="release-status">✅ Déployée</span>
+                        </div>
+                        <div class="release-body">
+                            <h4>Déploiement fait le 06/01</h4>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Accélération du temps de connexion</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Enrichissement de la fiche article : Affichage détaillé des promotions (numéro, libellé, dates)</span>
+                            </div>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Optimisation du module DLC</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="release-card">
+                        <div class="release-header deployed">
+                            <span class="release-version">Version 3.1.1</span>
+                            <span class="release-status">✅ Déployée</span>
+                        </div>
+                        <div class="release-body">
+                            <h4>Déploiement fait le 15/01</h4>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Contrôle prix étiquette (Projet No MSI)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="release-card">
+                        <div class="release-header pilot">
+                            <span class="release-version">Version 3.2</span>
+                            <span class="release-status">🧪 Mi-février</span>
+                        </div>
+                        <div class="release-body">
+                            <h4>Mise en pilote prévue mi-février</h4>
+                            <div class="release-item">
+                                <span class="release-item-icon">▸</span>
+                                <span>Rattachement EAN/ITM (Projet No MSI)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 9: Enquête numérique -->
+    <section class="section" id="section-9">
+        <div class="section-content">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div>
+                        <h2 class="card-title">Enquête numérique 2025</h2>
+                        <p class="card-subtitle">Focus sur Mercalys et Suite Mobilys</p>
+                    </div>
+                </div>
+                <div class="enquete-focus">
+                    <div class="enquete-app">
+                        <div class="enquete-app-header mercalys">
+                            <h3>📦 Mercalys</h3>
+                            <p style="opacity: 0.9; font-size: 0.9rem;">🥇 Application la plus utilisée en PDV</p>
+                        </div>
+                        <div class="enquete-app-body">
+                            <div class="enquete-metric">
+                                <span class="metric-label">Satisfaction globale</span>
+                                <span class="metric-value">90%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill good" style="width: 90%;"></div>
+                            </div>
+                            <div class="enquete-metric" style="margin-top: 1rem;">
+                                <span class="metric-label">Niveau de connaissance</span>
+                                <span class="metric-value">85%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill good" style="width: 85%;"></div>
+                            </div>
+                            <div class="enquete-metric" style="margin-top: 1rem;">
+                                <span class="metric-label">Facilité d'utilisation</span>
+                                <span class="metric-value">56%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill medium" style="width: 56%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="enquete-app">
+                        <div class="enquete-app-header mobilys">
+                            <h3>📱 Suite Mobilys</h3>
+                            <p style="opacity: 0.9; font-size: 0.9rem;">🏅 9e application la plus utilisée</p>
+                        </div>
+                        <div class="enquete-app-body">
+                            <div class="enquete-metric">
+                                <span class="metric-label">Satisfaction globale</span>
+                                <span class="metric-value">79%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill good" style="width: 79%;"></div>
+                            </div>
+                            <div class="enquete-metric" style="margin-top: 1rem;">
+                                <span class="metric-label">Niveau de connaissance</span>
+                                <span class="metric-value">100%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill good" style="width: 100%;"></div>
+                            </div>
+                            <div class="enquete-metric" style="margin-top: 1rem;">
+                                <span class="metric-label">Facilité d'utilisation</span>
+                                <span class="metric-value">77%</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill good" style="width: 77%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 2rem; padding: 2rem; background: var(--light-gray); border-radius: 15px;">
+                    <p style="font-size: 1.1rem; color: #666;">
+                        Les résultats complets de l'enquête numérique 2025 sont disponibles sur Confluence.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 10: Q&A -->
+    <section class="section" id="section-10">
+        <div class="section-content">
+            <div class="card qa-card">
+                <div class="qa-content">
+                    <div class="qa-icon">❓</div>
+                    <h2 class="qa-title">Questions & Réponses</h2>
+                    <p class="qa-subtitle">C'est le moment d'échanger !</p>
+                    <div class="qa-visual">
+                        <div class="qa-bubble qa-bubble-1">💬</div>
+                        <div class="qa-bubble qa-bubble-2">🙋</div>
+                        <div class="qa-bubble qa-bubble-3">💡</div>
+                    </div>
+                    <div class="qa-cta">
+                        <p>Vous avez des questions sur les sujets abordés ?</p>
+                        <p>Des suggestions ou remarques à partager ?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>🚆 Flash Info GESCOM PDV – n°11 | Édition du 30 janvier 2026</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">Groupement Les Mousquetaires</p>
+    </footer>
+
+    <!-- Nav hint -->
+    <div class="nav-hint">
+        <span class="key">↑</span><span class="key">↓</span> ou scroll pour naviguer
+    </div>
+
+    <script>
+        // Sections
+        const sections = document.querySelectorAll('.section');
+        const navDots = document.querySelectorAll('.nav-dot');
+        const progressBar = document.getElementById('progressBar');
+        let currentSection = 0;
+
+        // Scroll to section
+        function scrollToSection(index) {
+            sections[index].scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Update active section
+        function updateActiveSection() {
+            const scrollPosition = window.scrollY + window.innerHeight / 2;
+            
+            sections.forEach((section, index) => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.offsetHeight;
+                
+                if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                    currentSection = index;
+                    
+                    // Update nav dots
+                    navDots.forEach((dot, i) => {
+                        dot.classList.toggle('active', i === index);
+                    });
+                    
+                    // Update progress bar
+                    const progress = ((index + 1) / sections.length) * 100;
+                    progressBar.style.width = progress + '%';
+                }
+            });
+        }
+
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        sections.forEach(section => observer.observe(section));
+
+        // Event listeners
+        window.addEventListener('scroll', updateActiveSection);
+
+        navDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                scrollToSection(parseInt(dot.dataset.section));
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                e.preventDefault();
+                if (currentSection < sections.length - 1) {
+                    scrollToSection(currentSection + 1);
+                }
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                if (currentSection > 0) {
+                    scrollToSection(currentSection - 1);
+                }
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                scrollToSection(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                scrollToSection(sections.length - 1);
+            }
+        });
+
+        // Initial state
+        updateActiveSection();
+        sections[0].classList.add('visible');
+
+        // Animate metric bars when visible
+        const metricObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const bars = entry.target.querySelectorAll('.metric-bar-fill');
+                    bars.forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 200);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.enquete-app').forEach(app => metricObserver.observe(app));
+    </script>
+</body>
+</html>
